@@ -1,0 +1,19 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.13.7, pytest-8.3.2, pluggy-1.6.0 -- /Users/rvdubinskiy/PET/HSE/secdev-seed-s06-s08/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/rvdubinskiy/PET/HSE/secdev-seed-s06-s08
+plugins: anyio-4.11.0
+collecting ... collected 3 items
+
+tests/test_login_sql_injection.py::test_login_should_not_allow_sql_injection PASSED [ 33%]
+tests/test_search_sql_like.py::test_search_should_not_return_all_on_injection PASSED [ 66%]
+tests/test_xss_escaping.py::test_echo_should_escape_script_tags PASSED   [100%]
+
+=============================== warnings summary ===============================
+tests/test_xss_escaping.py::test_echo_should_escape_script_tags
+  /Users/rvdubinskiy/PET/HSE/secdev-seed-s06-s08/.venv/lib/python3.13/site-packages/starlette/templating.py:161: DeprecationWarning: The `name` is not the first parameter anymore. The first parameter should be the `Request` instance.
+  Replace `TemplateResponse(name, {"request": request})` by `TemplateResponse(request, name)`.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+========================= 3 passed, 1 warning in 0.23s =========================
