@@ -1,0 +1,45 @@
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.templating import Jinja2Templates
+from starlette.status import HTTP_401_UNAUTHORIZED, HTTP_422_UNPROCESSABLE_ENTITY
+from pydantic import ValidationError
+
+from .models import LoginRequest
+from .db import query, query_one
+
+app = FastAPI(title="secdev-seed-s06-s08")
+templates = Jinja2Templates(directory="app/templates")
+
+@app.get("/", response_class=HTMLResponse)
+def index(request: Request, msg: str | None = None):
+    # XSS: намеренно рендерим message без экранирования через шаблон (см. index.html)
+    return templates.TemplateResponse("index.html", {"request": request, "message": msg or "Hello!"})
+
+@app.get("/echo", response_class=HTMLResponse)
+def echo(request: Request, msg: str | None = None):
+    return templates.TemplateResponse("index.html", {"request": request, "message": msg or ""})
+
+@app.get("/search")
+def search(q: str | None = None):
+    # Безопасный поиск с параметризацией и валидацией
+    if q:
+        # Ограничение длины поискового запроса
+        if len(q) > 100:
+            raise HTTPException(status_code=HTTP_422_UNPROCESSABLE_ENTITY, detail="Search query too long")
+        sql = "SELECT id, name, description FROM items WHERE name LIKE ?"
+        results = query(sql, (f"%{q}%",))
+    else:
+        sql = "SELECT id, name, description FROM items LIMIT 10"
+        results = query(sql)
+    return JSONResponse(content={"items": results})
+
+@app.post("/login")
+def login(payload: LoginRequest):
+    # Безопасная аутентификация с параметризацией
+    sql = "SELECT id, username FROM users WHERE username = ? AND password = ?"
+    row = query_one(sql, (payload.username, payload.password))
+    if not row:
+        raise HTTPException(status_code=HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
+    # фиктивный токен
+    return {"status": "ok", "user": row["username"], "token": "dummy"}
